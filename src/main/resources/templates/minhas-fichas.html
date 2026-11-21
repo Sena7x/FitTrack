@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Minhas Fichas - FitTrack</title>
+</head>
+
+<body>
+
+    <h1>FitTrack</h1>
+    <h2>Minhas Fichas</h2>
+
+    <p th:if="${#lists.isEmpty(fichas)}">
+        Nenhuma ficha cadastrada.
+    </p>
+
+    <ul>
+        <li th:each="ficha : ${fichas}">
+            <strong th:text="${ficha.nome}"></strong>
+            -
+            <span th:text="${ficha.descricao}"></span>
+            
+            <p th:if="${ficha.aluno != null}">
+                Aluno: <span th:text="${ficha.aluno.nome}"></span>
+            </p>
+
+            <br>
+            <a th:href="@{/adicionar-exercicio/{id}(id=${ficha.id})}">
+                Adicionar Exercício
+            </a>
+
+            <p>Exercícios da ficha:</p>
+
+            <ul>
+                <li th:each="exercicio : ${ficha.exercicios}" th:text="${exercicio.nome}">
+                </li>
+            </ul>
+
+        </li>
+    </ul>
+
+    <a href="/painel">Voltar ao painel</a>
+
+</body>
+
+</html>

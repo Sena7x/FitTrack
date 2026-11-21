@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Painel - FitTrack</title>
+</head>
+
+<body>
+
+    <h1>FitTrack</h1>
+    <h2>Bem-vindo ao painel!</h2>
+
+    <p th:if="${param.registrado}" style="color: green;">
+        Treino registrado com sucesso!
+    </p>
+
+    <p th:if="${param.exercicioRegistrado}" style="color: green;">
+        Exercício registrado com sucesso!
+    </p>
+
+    <div th:if="${tipoConta == 'ALUNO'}">
+
+        <h3>Minhas Fichas de Treino</h3>
+
+        <p th:if="${#lists.isEmpty(fichas)}">
+            Você ainda não possui fichas de treino.
+        </p>
+
+        <ul>
+            <li th:each="ficha : ${fichas}">
+                <strong th:text="${ficha.nome}"></strong>
+                <p th:text="${ficha.descricao}"></p>
+
+                <form action="/registrar-treino" method="post">
+                    <input type="hidden" name="fichaId" th:value="${ficha.id}">
+                    <button type="submit">Registrar Treino</button>
+                </form>
+
+                <p>Exercícios:</p>
+                <ul>
+                    <li th:each="exercicio : ${ficha.exercicios}" th:text="${exercicio.nome}">
+                    </li>
+                </ul>
+            </li>
+        </ul>
+
+        <h3>Painel do Aluno</h3>
+
+        <a href="/meus-treinos">Meus Treinos</a>
+
+        <p>Aqui você poderá visualizar suas fichas e registrar seus treinos.</p>
+    </div>
+
+
+    <div th:if="${tipoConta == 'PERSONAL'}">
+        <h3>Painel do Personal</h3>
+        <p>Aqui você poderá cadastrar alunos e criar fichas de treino.</p>
+
+        <a href="/cadastrar-aluno">Cadastrar Aluno</a>
+        <br><br>
+        <a href="/meus-alunos">Meus Alunos</a>
+        <br><br>
+        <a href="/criar-ficha">Criar Ficha</a>
+
+        <br><br>
+        <a href="/minhas-fichas">Minhas Fichas</a>
+
+        <br><br>
+        <a href="/cadastrar-exercicio">Cadastrar Exercício</a>
+
+    </div>
+
+
+    <form action="/sair" method="post">
+        <button type="submit">Sair</button>
+    </form>
+
+</body>
+
+</html>

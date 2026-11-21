@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Meus Treinos - FitTrack</title>
+</head>
+
+<body>
+
+    <h1>FitTrack</h1>
+    <h2>Meus Treinos</h2>
+
+    <p th:if="${#lists.isEmpty(treinos)}">
+        Você ainda não registrou nenhum treino.
+    </p>
+
+    <ul>
+        <li th:each="treino : ${treinos}">
+            <strong th:text="${treino.ficha.nome}"></strong>
+
+            <p>
+                Data:
+                <span th:text="${treino.data}"></span>
+            </p>
+
+            <p>Exercícios registrados:</p>
+
+            <ul>
+                <li th:each="registro : ${registrosPorTreino[treino.id]}">
+                    <strong th:text="${registro.exercicio.nome}"></strong>
+
+                    <span th:text="${registro.series}"></span> séries,
+
+                    <span th:text="${registro.repeticoes}"></span> repetições,
+
+                    <span th:text="${registro.carga}"></span> kg
+
+                    <p th:if="${registro.observacao != null and !registro.observacao.isEmpty()}"
+                        th:text="${registro.observacao}"></p>
+                </li>
+            </ul>
+
+        </li>
+    </ul>
+
+    <a href="/painel">Voltar ao painel</a>
+
+</body>
+
+</html>

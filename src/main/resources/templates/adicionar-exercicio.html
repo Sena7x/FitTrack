@@ -1,0 +1,45 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Adicionar Exercício - FitTrack</title>
+</head>
+<body>
+
+    <h1>FitTrack</h1>
+    <h2>Adicionar Exercício à Ficha</h2>
+
+    <p>
+        Ficha:
+        <strong th:text="${ficha.nome}"></strong>
+    </p>
+
+    <form th:action="@{/adicionar-exercicio/{id}(id=${ficha.id})}" method="post">
+
+        <label>Escolha um exercício:</label>
+
+        <select name="exercicioId" required>
+            <option value="">Selecione</option>
+
+            <option th:each="exercicio : ${exercicios}"
+                    th:value="${exercicio.id}"
+                    th:text="${exercicio.nome}">
+            </option>
+        </select>
+
+        <br><br>
+
+        <button type="submit">Adicionar Exercício</button>
+
+    </form>
+
+    <p th:if="${erro}" th:text="${erro}" style="color: red;"></p>
+    <p th:if="${sucesso}" th:text="${sucesso}" style="color: green;"></p>
+
+    <br>
+
+    <a href="/minhas-fichas">Voltar às fichas</a>
+
+</body>
+</html>

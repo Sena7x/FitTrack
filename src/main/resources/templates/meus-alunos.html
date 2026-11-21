@@ -1,0 +1,26 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Meus Alunos - FitTrack</title>
+</head>
+<body>
+
+    <h1>FitTrack</h1>
+    <h2>Meus Alunos</h2>
+
+    <ul>
+        <li th:each="aluno : ${alunos}"
+            th:text="${aluno.nome}">
+        </li>
+    </ul>
+
+    <p th:if="${#lists.isEmpty(alunos)}">
+        Nenhum aluno cadastrado.
+    </p>
+
+    <a href="/painel">Voltar ao painel</a>
+
+</body>
+</html>
