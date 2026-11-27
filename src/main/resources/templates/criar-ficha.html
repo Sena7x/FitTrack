@@ -3,43 +3,58 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Criar Ficha - FitTrack</title>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 
 <body>
 
-    <h1>FitTrack</h1>
-    <h2>Criar Ficha de Treino</h2>
+    <header>
+        <h1>Fit<span>Track</span></h1>
+        <a class="botao-secundario" href="/painel">Voltar ao painel</a>
+    </header>
 
-    <form action="/criar-ficha" method="post">
+    <main class="pagina-formulario">
 
-        <label>Nome da ficha:</label>
-        <input type="text" name="nome" required>
-        <br><br>
+        <div class="formulario">
 
-        <label>Descrição:</label>
-        <input type="text" name="descricao">
-        <br><br>
-        
-        <label for="alunoId">Aluno:</label>
+            <h2>Criar Ficha de Treino</h2>
+            <p>Crie uma nova ficha para seu aluno.</p>
 
-        <select id="alunoId" name="alunoId" required>
-            <option value="">Selecione um aluno</option>
-            <option th:each="aluno : ${alunos}" th:value="${aluno.id}" th:text="${aluno.nome}">
-            </option>
-        </select>
+            <form action="/criar-ficha" method="post">
 
-        <br><br>
+                <label for="nome">Nome da ficha</label>
+                <input type="text" id="nome" name="nome" placeholder="Ex: Treino de Peito" required>
 
-        <button type="submit">Criar Ficha</button>
+                <label for="alunoId">Aluno</label>
 
-    </form>
+                <select id="alunoId" name="alunoId" required>
 
-    <p th:if="${erro}" th:text="${erro}" style="color: red;"></p>
-    <p th:if="${sucesso}" th:text="${sucesso}" style="color: green;"></p>
+                    <option value="">Selecione um aluno</option>
 
-    <br>
-    <a href="/painel">Voltar ao painel</a>
+                    <option th:each="aluno : ${alunos}" th:value="${aluno.id}" th:text="${aluno.nome}">
+                    </option>
+
+                </select>
+
+                <button class="botao" type="submit">
+                    Criar Ficha
+                </button>
+
+                <p class="erro" th:if="${erro}" th:text="${erro}"></p>
+
+                <p class="sucesso" th:if="${sucesso}" th:text="${sucesso}"></p>
+
+            </form>
+
+        </div>
+
+    </main>
+
+    <footer>
+        <p>© 2026 FitTrack</p>
+    </footer>
 
 </body>
 

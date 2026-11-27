@@ -1,35 +1,24 @@
 
 package com.fitTrack.FitTrack.controller;
 
-import com.fitTrack.FitTrack.repository.RegistroRepository;
-import org.springframework.stereotype.Controller;
-import com.fitTrack.FitTrack.model.Treino;
-import com.fitTrack.FitTrack.model.Exercicio;
-import com.fitTrack.FitTrack.repository.TreinoRepository;
-import com.fitTrack.FitTrack.repository.ExercicioRepository;
+import com.fitTrack.FitTrack.model.Registro;
+import com.fitTrack.FitTrack.service.RegistroService;
+
 import jakarta.servlet.http.HttpSession;
+
+import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import com.fitTrack.FitTrack.model.Registro;
 import org.springframework.web.bind.annotation.PostMapping;
-import java.util.Objects;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 public class RegistroController {
 
-    private final RegistroRepository registroRepository;
-    private final TreinoRepository treinoRepository;
-    private final ExercicioRepository exercicioRepository;
+    private final RegistroService service;
 
-    public RegistroController(
-            RegistroRepository registroRepository,
-            TreinoRepository treinoRepository,
-            ExercicioRepository exercicioRepository) {
-
-        this.registroRepository = registroRepository;
-        this.treinoRepository = treinoRepository;
-        this.exercicioRepository = exercicioRepository;
+    public RegistroController(RegistroService service) {
+        this.service = service;
     }
 
     @GetMapping("/registrar-exercicio")
@@ -44,21 +33,20 @@ public class RegistroController {
             return "redirect:/login";
         }
 
-        Treino treino = treinoRepository.findById(treinoId).orElse(null);
-        Exercicio exercicio = exercicioRepository.findById(exercicioId).orElse(null);
+        Long alunoId = (Long) session.getAttribute("usuarioId");
 
-        if (treino == null || exercicio == null ||
-                treino.getAluno() == null ||
-                !treino.getAluno().getId().equals(session.getAttribute("usuarioId")) ||
-                treino.getFicha() == null ||
-                !treino.getFicha().getExercicios().contains(exercicio)) {
+        try {
+            Registro registro = service.prepararRegistro(
+                    treinoId, exercicioId, alunoId);
+
+            model.addAttribute("treino", registro.getTreino());
+            model.addAttribute("exercicio", registro.getExercicio());
+
+            return "registrar-exercicio";
+
+        } catch (IllegalArgumentException e) {
             return "redirect:/painel";
         }
-
-        model.addAttribute("treino", treino);
-        model.addAttribute("exercicio", exercicio);
-
-        return "registrar-exercicio";
     }
 
     @PostMapping("/registrar-exercicio")
@@ -76,32 +64,27 @@ public class RegistroController {
             return "redirect:/login";
         }
 
-        Treino treino = treinoRepository.findById(treinoId).orElse(null);
-        Exercicio exercicio = exercicioRepository.findById(exercicioId).orElse(null);
+        Long alunoId = (Long) session.getAttribute("usuarioId");
 
-        if (treino == null || exercicio == null ||
-                treino.getAluno() == null ||
-                !treino.getAluno().getId().equals(session.getAttribute("usuarioId")) ||
-                treino.getFicha() == null ||
-                !treino.getFicha().getExercicios().contains(exercicio)) {
+        try {
+            Long proximoExercicioId = service.salvarRegistro(
+                    treinoId,
+                    exercicioId,
+                    series,
+                    repeticoes,
+                    carga,
+                    observacao,
+                    alunoId);
+
+            if (proximoExercicioId != null) {
+                return "redirect:/registrar-exercicio?treinoId="
+                        + treinoId + "&exercicioId=" + proximoExercicioId;
+            }
+
+            return "redirect:/painel?exercicioRegistrado=true";
+
+        } catch (IllegalArgumentException e) {
             return "redirect:/painel";
         }
-
-        if (series < 1 || repeticoes < 1 || carga == null || carga < 0) {
-            return "redirect:/painel";
-        }
-
-        Registro registro = new Registro();
-        registro.setTreino(treino);
-        registro.setExercicio(exercicio);
-        registro.setSeries(series);
-        registro.setRepeticoes(repeticoes);
-        registro.setCarga(carga);
-        registro.setObservacao(observacao);
-
-        registroRepository.save(registro);
-
-        return "redirect:/painel?exercicioRegistrado=true";
     }
-
 }

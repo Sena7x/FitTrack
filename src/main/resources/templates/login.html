@@ -1,38 +1,54 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - FitTrack</title>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
+
 <body>
 
-    <h1>Login - FitTrack</h1>
+    <header>
+        <h1>Fit<span>Track</span></h1>
+        <a class="botao-secundario" href="/">Voltar ao início</a>
+    </header>
 
-    <form action="/login" method="post">
-        <label for="email">E-mail:</label>
-        <input type="email" id="email" name="email" required>
+    <main class="pagina-formulario">
 
-        <br><br>
+        <div class="formulario">
 
-        <label for="senha">Senha:</label>
-        <input type="password" id="senha" name="senha" required>
+            <h2>Bem-vindo de volta!</h2>
+            <p>Acesse sua conta para continuar.</p>
 
-        <br><br>
+            <form action="/login" method="post">
 
-        <button type="submit">Entrar</button>
+                <label for="email">E-mail</label>
+                <input type="email" id="email" name="email" placeholder="Digite seu e-mail" required>
 
+                <label for="senha">Senha</label>
+                <input type="password" id="senha" name="senha" placeholder="Digite sua senha" required>
 
-        <p th:if="${erro}" th:text="${erro}" style="color: red;"></p>
+                <button class="botao" type="submit">Entrar</button>
 
-    </form>
+                <p class="erro" th:if="${erro}" th:text="${erro}"></p>
 
-    <p>Não possui uma conta?
-        <a href="/cadastro">Cadastre-se</a>
-    </p>
+            </form>
 
-    <a href="/">Voltar ao início</a>
+            <p class="link-formulario">
+                Não possui uma conta?
+                <a href="/cadastro">Cadastre-se como Personal</a>
+            </p>
+
+        </div>
+
+    </main>
+
+    <footer>
+        <p>© 2026 FitTrack</p>
+    </footer>
 
 </body>
+
 </html>

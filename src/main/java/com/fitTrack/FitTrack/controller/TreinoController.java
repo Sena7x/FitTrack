@@ -1,43 +1,27 @@
 
 package com.fitTrack.FitTrack.controller;
 
-import com.fitTrack.FitTrack.repository.TreinoRepository;
-import com.fitTrack.FitTrack.repository.FichaRepository;
-import com.fitTrack.FitTrack.repository.UsuarioRepository;
-import org.springframework.stereotype.Controller;
 import com.fitTrack.FitTrack.model.Treino;
 import com.fitTrack.FitTrack.model.Ficha;
-import com.fitTrack.FitTrack.model.Usuario;
+import com.fitTrack.FitTrack.service.TreinoService;
+
 import jakarta.servlet.http.HttpSession;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import java.time.LocalDate;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.ui.Model;
+
 import java.util.List;
-import com.fitTrack.FitTrack.model.Registro;
-import com.fitTrack.FitTrack.repository.RegistroRepository;
-import java.util.Map;
-import java.util.HashMap;
 
 @Controller
 public class TreinoController {
 
-    private final TreinoRepository treinoRepository;
-    private final FichaRepository fichaRepository;
-    private final UsuarioRepository usuarioRepository;
-    private final RegistroRepository registroRepository;
+    private final TreinoService service;
 
-    public TreinoController(
-            TreinoRepository treinoRepository,
-            FichaRepository fichaRepository,
-            UsuarioRepository usuarioRepository,
-            RegistroRepository registroRepository) {
-
-        this.treinoRepository = treinoRepository;
-        this.fichaRepository = fichaRepository;
-        this.usuarioRepository = usuarioRepository;
-        this.registroRepository = registroRepository;
+    public TreinoController(TreinoService service) {
+        this.service = service;
     }
 
     @PostMapping("/registrar-treino")
@@ -52,29 +36,22 @@ public class TreinoController {
 
         Long alunoId = (Long) session.getAttribute("usuarioId");
 
-        Usuario aluno = usuarioRepository.findById(alunoId).orElse(null);
-        Ficha ficha = fichaRepository.findById(fichaId).orElse(null);
+        try {
+            Treino treino = service.registrarTreino(fichaId, alunoId);
 
-        if (aluno == null || ficha == null ||
-                ficha.getAluno() == null ||
-                !alunoId.equals(ficha.getAluno().getId())) {
+            Ficha ficha = treino.getFicha();
+
+            if (ficha.getExercicios() == null ||
+                    ficha.getExercicios().isEmpty()) {
+                return "redirect:/painel?registrado=true";
+            }
+
+            return "redirect:/registrar-exercicio?treinoId=" + treino.getId()
+                    + "&exercicioId=" + ficha.getExercicios().iterator().next().getId();
+
+        } catch (IllegalArgumentException e) {
             return "redirect:/painel";
         }
-
-        Treino treino = new Treino();
-        treino.setData(LocalDate.now());
-        treino.setAluno(aluno);
-        treino.setFicha(ficha);
-
-        treinoRepository.save(treino);
-
-        if (ficha.getExercicios() == null || ficha.getExercicios().isEmpty()) {
-            return "redirect:/painel?registrado=true";
-        }
-
-        return "redirect:/registrar-exercicio?treinoId=" + treino.getId()
-                + "&exercicioId=" + ficha.getExercicios().iterator().next().getId();
-
     }
 
     @GetMapping("/meus-treinos")
@@ -87,21 +64,12 @@ public class TreinoController {
 
         Long alunoId = (Long) session.getAttribute("usuarioId");
 
-        List<Treino> treinos = treinoRepository.findByAlunoIdOrderByDataDesc(alunoId);
-
-        Map<Long, List<Registro>> registrosPorTreino = new HashMap<>();
-
-        for (Treino treino : treinos) {
-            registrosPorTreino.put(
-                    treino.getId(),
-                    registroRepository.findByTreinoId(treino.getId()));
-        }
+        List<Treino> treinos = service.listarTreinos(alunoId);
 
         model.addAttribute("treinos", treinos);
-        model.addAttribute("registrosPorTreino", registrosPorTreino);
+        model.addAttribute("registrosPorTreino",
+                service.listarRegistros(treinos));
 
         return "meus-treinos";
-
     }
-
 }

@@ -1,26 +1,49 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Meus Alunos - FitTrack</title>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
+
 <body>
 
-    <h1>FitTrack</h1>
-    <h2>Meus Alunos</h2>
+    <header>
+        <h1>Fit<span>Track</span></h1>
+        <a class="botao-secundario" href="/painel">Voltar ao painel</a>
+    </header>
 
-    <ul>
-        <li th:each="aluno : ${alunos}"
-            th:text="${aluno.nome}">
-        </li>
-    </ul>
+    <main class="painel">
 
-    <p th:if="${#lists.isEmpty(alunos)}">
-        Nenhum aluno cadastrado.
-    </p>
+        <div class="titulo-painel">
+            <p class="destaque">GERENCIAMENTO DE ALUNOS</p>
+            <h2>Meus Alunos</h2>
+            <p>Visualize todos os seus alunos cadastrados.</p>
+        </div>
 
-    <a href="/painel">Voltar ao painel</a>
+        <p class="mensagem-vazia" th:if="${#lists.isEmpty(alunos)}">
+            Nenhum aluno cadastrado.
+        </p>
+
+        <div class="lista-fichas">
+
+            <div class="card" th:each="aluno : ${alunos}">
+
+                <h3 th:text="${aluno.nome}"></h3>
+                <p>Aluno cadastrado</p>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <footer>
+        <p>© 2026 FitTrack</p>
+    </footer>
 
 </body>
+
 </html>

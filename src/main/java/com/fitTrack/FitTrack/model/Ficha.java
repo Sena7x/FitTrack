@@ -9,8 +9,11 @@ import java.util.ArrayList;
 @Entity
 @Table(name = "fichas")
 public class Ficha {
+
     @ManyToMany
-    @JoinTable(name = "ficha_exercicio", joinColumns = @JoinColumn(name = "ficha_id"), inverseJoinColumns = @JoinColumn(name = "exercicio_id"))
+    @JoinTable(name = "ficha_exercicio",
+            joinColumns = @JoinColumn(name = "ficha_id"),
+            inverseJoinColumns = @JoinColumn(name = "exercicio_id"))
     private List<Exercicio> exercicios = new ArrayList<>();
 
     @Id
@@ -18,7 +21,6 @@ public class Ficha {
     private Long id;
 
     private String nome;
-    private String descricao;
     private LocalDate dataCriacao;
 
     @ManyToOne
@@ -47,14 +49,6 @@ public class Ficha {
 
     public void setNome(String nome) {
         this.nome = nome;
-    }
-
-    public String getDescricao() {
-        return descricao;
-    }
-
-    public void setDescricao(String descricao) {
-        this.descricao = descricao;
     }
 
     public LocalDate getDataCriacao() {
@@ -89,3 +83,5 @@ public class Ficha {
         this.aluno = aluno;
     }
 }
+
+

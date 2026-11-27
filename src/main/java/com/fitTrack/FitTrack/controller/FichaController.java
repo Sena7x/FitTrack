@@ -1,36 +1,30 @@
-
 package com.fitTrack.FitTrack.controller;
 
-import com.fitTrack.FitTrack.repository.FichaRepository;
-import jakarta.servlet.http.HttpSession;
-import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
 import com.fitTrack.FitTrack.model.Ficha;
-import com.fitTrack.FitTrack.model.Usuario;
-import com.fitTrack.FitTrack.repository.UsuarioRepository;
-import java.time.LocalDate;
+import com.fitTrack.FitTrack.service.FichaService;
+import com.fitTrack.FitTrack.service.UsuarioService;
+
+import jakarta.servlet.http.HttpSession;
+
+import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import com.fitTrack.FitTrack.model.Exercicio;
-import com.fitTrack.FitTrack.repository.ExercicioRepository;
 import org.springframework.web.bind.annotation.PathVariable;
 
 @Controller
 public class FichaController {
 
-    private final FichaRepository repository;
-    private final UsuarioRepository usuarioRepository;
-    private final ExercicioRepository exercicioRepository;
+    private final FichaService fichaService;
+    private final UsuarioService usuarioService;
 
     public FichaController(
-            FichaRepository repository,
-            UsuarioRepository usuarioRepository,
-            ExercicioRepository exercicioRepository) {
+            FichaService fichaService,
+            UsuarioService usuarioService) {
 
-        this.repository = repository;
-        this.usuarioRepository = usuarioRepository;
-        this.exercicioRepository = exercicioRepository;
+        this.fichaService = fichaService;
+        this.usuarioService = usuarioService;
     }
 
     @GetMapping("/minhas-fichas")
@@ -44,7 +38,7 @@ public class FichaController {
         Long personalId = (Long) session.getAttribute("usuarioId");
 
         model.addAttribute("fichas",
-                repository.findByPersonalId(personalId));
+                fichaService.listarPorPersonal(personalId));
 
         return "minhas-fichas";
     }
@@ -60,16 +54,14 @@ public class FichaController {
         Long personalId = (Long) session.getAttribute("usuarioId");
 
         model.addAttribute("alunos",
-                usuarioRepository.findByPersonalIdAndTipoConta(personalId, "ALUNO"));
+                usuarioService.listarAlunos(personalId));
 
         return "criar-ficha";
-
     }
 
     @PostMapping("/criar-ficha")
     public String salvarFicha(
             @RequestParam String nome,
-            @RequestParam String descricao,
             @RequestParam Long alunoId,
             HttpSession session,
             Model model) {
@@ -79,37 +71,23 @@ public class FichaController {
             return "redirect:/login";
         }
 
-        if (nome.isBlank()) {
-            model.addAttribute("erro", "Informe o nome da ficha.");
-            return "criar-ficha";
-        }
-
         Long personalId = (Long) session.getAttribute("usuarioId");
-        Usuario personal = usuarioRepository.findById(personalId).orElse(null);
 
-        if (personal == null || !"PERSONAL".equals(personal.getTipoConta())) {
+        try {
+            fichaService.criarFicha(nome, alunoId, personalId);
+
+            model.addAttribute("sucesso", "Ficha cadastrada com sucesso!");
+
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("erro", e.getMessage());
+
+        } catch (SecurityException e) {
             return "redirect:/login";
         }
-        Usuario aluno = usuarioRepository.findById(alunoId).orElse(null);
 
-        if (aluno == null ||
-                !"ALUNO".equals(aluno.getTipoConta()) ||
-                aluno.getPersonal() == null ||
-                !aluno.getPersonal().getId().equals(personalId)) {
+        model.addAttribute("alunos",
+                usuarioService.listarAlunos(personalId));
 
-            return "redirect:/criar-ficha";
-        }
-
-        Ficha ficha = new Ficha();
-        ficha.setNome(nome);
-        ficha.setDescricao(descricao);
-        ficha.setDataCriacao(LocalDate.now());
-        ficha.setPersonal(personal);
-        ficha.setAluno(aluno);
-
-        repository.save(ficha);
-
-        model.addAttribute("sucesso", "Ficha cadastrada com sucesso!");
         return "criar-ficha";
     }
 
@@ -126,23 +104,22 @@ public class FichaController {
 
         Long personalId = (Long) session.getAttribute("usuarioId");
 
-        Ficha ficha = repository.findById(id).orElse(null);
+        try {
+            Ficha ficha = fichaService.buscarFicha(id, personalId);
 
-        if (ficha == null ||
-                !ficha.getPersonal().getId().equals(personalId)) {
+            model.addAttribute("ficha", ficha);
+
+            return "adicionar-exercicio";
+
+        } catch (SecurityException e) {
             return "redirect:/minhas-fichas";
         }
-
-        model.addAttribute("ficha", ficha);
-        model.addAttribute("exercicios", exercicioRepository.findAll());
-
-        return "adicionar-exercicio";
     }
 
     @PostMapping("/adicionar-exercicio/{id}")
     public String adicionarExercicio(
             @PathVariable Long id,
-            @RequestParam Long exercicioId,
+            @RequestParam String nome,
             HttpSession session,
             Model model) {
 
@@ -151,24 +128,20 @@ public class FichaController {
             return "redirect:/login";
         }
 
-        Ficha ficha = repository.findById(id).orElse(null);
-        Exercicio exercicio = exercicioRepository.findById(exercicioId).orElse(null);
+        Long personalId = (Long) session.getAttribute("usuarioId");
 
-        if (ficha == null ||
-                !ficha.getPersonal().getId().equals(session.getAttribute("usuarioId"))) {
+        try {
+            fichaService.adicionarExercicio(id, nome, personalId);
+
+        } catch (SecurityException e) {
             return "redirect:/minhas-fichas";
-        }
 
-        if (exercicio == null) {
-            return "redirect:/adicionar-exercicio/" + id;
-        }
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("erro", e.getMessage());
 
-        if (!ficha.getExercicios().contains(exercicio)) {
-            ficha.getExercicios().add(exercicio);
-            repository.save(ficha);
+            return adicionarExercicio(id, session, model);
         }
 
         return "redirect:/minhas-fichas";
     }
-
 }

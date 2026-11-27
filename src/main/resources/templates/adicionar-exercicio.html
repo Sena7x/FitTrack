@@ -1,45 +1,56 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Adicionar Exercício - FitTrack</title>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
+
 <body>
 
-    <h1>FitTrack</h1>
-    <h2>Adicionar Exercício à Ficha</h2>
+    <header>
+        <h1>Fit<span>Track</span></h1>
+        <a class="botao-secundario" href="/minhas-fichas">
+            Voltar às fichas
+        </a>
+    </header>
 
-    <p>
-        Ficha:
-        <strong th:text="${ficha.nome}"></strong>
-    </p>
+    <main class="pagina-formulario">
 
-    <form th:action="@{/adicionar-exercicio/{id}(id=${ficha.id})}" method="post">
+        <div class="formulario">
 
-        <label>Escolha um exercício:</label>
+            <h2>Adicionar Exercício</h2>
+            <p>Adicione um exercício à ficha de treino.</p>
 
-        <select name="exercicioId" required>
-            <option value="">Selecione</option>
+            <p>
+                Ficha:
+                <strong th:text="${ficha.nome}"></strong>
+            </p>
 
-            <option th:each="exercicio : ${exercicios}"
-                    th:value="${exercicio.id}"
-                    th:text="${exercicio.nome}">
-            </option>
-        </select>
+            <form th:action="@{/adicionar-exercicio/{id}(id=${ficha.id})}" method="post">
 
-        <br><br>
+                <label for="nome">Nome do exercício</label>
 
-        <button type="submit">Adicionar Exercício</button>
+                <input type="text" id="nome" name="nome" placeholder="Ex: Supino Reto" required>
 
-    </form>
+                <button class="botao" type="submit">
+                    Adicionar Exercício
+                </button>
 
-    <p th:if="${erro}" th:text="${erro}" style="color: red;"></p>
-    <p th:if="${sucesso}" th:text="${sucesso}" style="color: green;"></p>
+                <p class="erro" th:if="${erro}" th:text="${erro}"></p>
 
-    <br>
+            </form>
 
-    <a href="/minhas-fichas">Voltar às fichas</a>
+        </div>
+
+    </main>
+
+    <footer>
+        <p>© 2026 FitTrack</p>
+    </footer>
 
 </body>
+
 </html>

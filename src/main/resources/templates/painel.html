@@ -3,78 +3,145 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Painel - FitTrack</title>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 
 <body>
 
-    <h1>FitTrack</h1>
-    <h2>Bem-vindo ao painel!</h2>
+    <header>
+        <h1>Fit<span>Track</span></h1>
 
-    <p th:if="${param.registrado}" style="color: green;">
-        Treino registrado com sucesso!
-    </p>
+        <div class="menu">
+            <a class="botao-secundario" href="/meus-dados">
+                Meus Dados
+            </a>
 
-    <p th:if="${param.exercicioRegistrado}" style="color: green;">
-        Exercício registrado com sucesso!
-    </p>
+            <form action="/sair" method="post">
+                <button class="botao" type="submit">Sair</button>
+            </form>
+        </div>
+    </header>
 
-    <div th:if="${tipoConta == 'ALUNO'}">
+    <main class="painel">
 
-        <h3>Minhas Fichas de Treino</h3>
+        <div class="titulo-painel">
+            <p class="destaque">SEU ESPAÇO DE TREINO</p>
+            <h2>Bem-vindo ao FitTrack!</h2>
+            <p>Gerencie seus treinamentos em um só lugar.</p>
+        </div>
 
-        <p th:if="${#lists.isEmpty(fichas)}">
-            Você ainda não possui fichas de treino.
+        <p class="sucesso" th:if="${param.registrado}">
+            Treino registrado com sucesso!
         </p>
 
-        <ul>
-            <li th:each="ficha : ${fichas}">
-                <strong th:text="${ficha.nome}"></strong>
-                <p th:text="${ficha.descricao}"></p>
+        <p class="sucesso" th:if="${param.exercicioRegistrado}">
+            Exercício registrado com sucesso!
+        </p>
 
-                <form action="/registrar-treino" method="post">
-                    <input type="hidden" name="fichaId" th:value="${ficha.id}">
-                    <button type="submit">Registrar Treino</button>
-                </form>
+        <!-- Painel do Aluno -->
 
-                <p>Exercícios:</p>
-                <ul>
-                    <li th:each="exercicio : ${ficha.exercicios}" th:text="${exercicio.nome}">
-                    </li>
-                </ul>
-            </li>
-        </ul>
+        <div th:if="${tipoConta == 'ALUNO'}">
 
-        <h3>Painel do Aluno</h3>
+            <h3 class="titulo-secao">Painel do Aluno</h3>
 
-        <a href="/meus-treinos">Meus Treinos</a>
+            <div class="menu-painel">
 
-        <p>Aqui você poderá visualizar suas fichas e registrar seus treinos.</p>
-    </div>
+                <a class="card-menu" href="/meus-treinos">
+                    <h3>Meus Treinos</h3>
+                    <p>Consulte seu histórico de treinamentos.</p>
+                </a>
 
+                <a class="card-menu" href="/meus-acompanhamentos">
+                    <h3>Meus Acompanhamentos</h3>
+                    <p>Visualize as orientações do seu personal.</p>
+                </a>
 
-    <div th:if="${tipoConta == 'PERSONAL'}">
-        <h3>Painel do Personal</h3>
-        <p>Aqui você poderá cadastrar alunos e criar fichas de treino.</p>
+            </div>
 
-        <a href="/cadastrar-aluno">Cadastrar Aluno</a>
-        <br><br>
-        <a href="/meus-alunos">Meus Alunos</a>
-        <br><br>
-        <a href="/criar-ficha">Criar Ficha</a>
+            <h3 class="titulo-secao">Minhas Fichas de Treino</h3>
 
-        <br><br>
-        <a href="/minhas-fichas">Minhas Fichas</a>
+            <p class="mensagem-vazia" th:if="${#lists.isEmpty(fichas)}">
+                Você ainda não possui fichas de treino.
+            </p>
 
-        <br><br>
-        <a href="/cadastrar-exercicio">Cadastrar Exercício</a>
+            <div class="lista-fichas">
 
-    </div>
+                <div class="ficha-card" th:each="ficha : ${fichas}">
 
+                    <h3 th:text="${ficha.nome}"></h3>
 
-    <form action="/sair" method="post">
-        <button type="submit">Sair</button>
-    </form>
+                    <p>Exercícios:</p>
+
+                    <ul>
+                        <li th:each="exercicio : ${ficha.exercicios}" th:text="${exercicio.nome}">
+                        </li>
+                    </ul>
+
+                    <form action="/registrar-treino" method="post">
+
+                        <input type="hidden" name="fichaId" th:value="${ficha.id}">
+
+                        <button class="botao" type="submit">
+                            Registrar Treino
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Painel do Personal -->
+
+        <div th:if="${tipoConta == 'PERSONAL'}">
+
+            <h3 class="titulo-secao">Painel do Personal</h3>
+
+            <div class="menu-painel">
+
+                <a class="card-menu" href="/cadastrar-aluno">
+                    <h3>Cadastrar Aluno</h3>
+                    <p>Cadastre novos alunos no FitTrack.</p>
+                </a>
+
+                <a class="card-menu" href="/meus-alunos">
+                    <h3>Meus Alunos</h3>
+                    <p>Consulte seus alunos cadastrados.</p>
+                </a>
+
+                <a class="card-menu" href="/criar-ficha">
+                    <h3>Criar Ficha</h3>
+                    <p>Crie fichas de treino para seus alunos.</p>
+                </a>
+
+                <a class="card-menu" href="/minhas-fichas">
+                    <h3>Minhas Fichas</h3>
+                    <p>Visualize suas fichas de treino.</p>
+                </a>
+
+                <a class="card-menu" href="/registrar-acompanhamento">
+                    <h3>Registrar Acompanhamento</h3>
+                    <p>Registre orientações para seus alunos.</p>
+                </a>
+
+                <a class="card-menu" href="/meus-acompanhamentos">
+                    <h3>Meus Acompanhamentos</h3>
+                    <p>Consulte os acompanhamentos registrados.</p>
+                </a>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <footer>
+        <p>© 2026 FitTrack</p>
+    </footer>
 
 </body>
 

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atualizar Dados - FitTrack</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Fit<span>Track</span></h1>
+        <a class="botao-secundario" href="/meus-dados">
+            Voltar aos meus dados
+        </a>
+    </header>
+
+    <main class="pagina-formulario">
+
+        <div class="formulario">
+
+            <h2>Atualizar meus dados</h2>
+            <p>Edite as informações da sua conta.</p>
+
+            <form th:action="@{/atualizar-dados}" method="post">
+
+                <label for="nome">Nome</label>
+                <input type="text" id="nome" name="nome" th:value="${usuario.nome}" required>
+
+                <label for="email">E-mail</label>
+                <input type="email" id="email" name="email" th:value="${usuario.email}" required>
+
+                <label for="senhaAtual">Senha atual</label>
+                <input type="password" id="senhaAtual" name="senhaAtual" placeholder="Digite sua senha atual" required>
+
+                <label for="novaSenha">Nova senha (opcional)</label>
+                <input type="password" id="novaSenha" name="novaSenha"
+                    placeholder="Preencha se desejar alterar a senha">
+
+                <button class="botao" type="submit">
+                    Salvar alterações
+                </button>
+
+                <p class="erro" th:if="${erro}" th:text="${erro}"></p>
+
+            </form>
+
+        </div>
+
+    </main>
+
+    <footer>
+        <p>© 2026 FitTrack</p>
+    </footer>
+
+</body>
+
+</html>

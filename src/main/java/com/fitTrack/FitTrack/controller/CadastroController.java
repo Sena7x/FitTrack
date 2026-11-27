@@ -1,8 +1,7 @@
 
 package com.fitTrack.FitTrack.controller;
 
-import com.fitTrack.FitTrack.model.Usuario;
-import com.fitTrack.FitTrack.repository.UsuarioRepository;
+import com.fitTrack.FitTrack.service.UsuarioService;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -10,15 +9,14 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.ui.Model;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 @Controller
 public class CadastroController {
 
-    private final UsuarioRepository repository;
+    private final UsuarioService service;
 
-    public CadastroController(UsuarioRepository repository) {
-        this.repository = repository;
+    public CadastroController(UsuarioService service) {
+        this.service = service;
     }
 
     @PostMapping("/cadastro")
@@ -26,29 +24,16 @@ public class CadastroController {
             @RequestParam String nome,
             @RequestParam String email,
             @RequestParam String senha,
-            @RequestParam String tipoConta,
             Model model) {
 
-        if (nome.isBlank() || email.isBlank() || senha.isBlank()
-                || (!tipoConta.equals("ALUNO") && !tipoConta.equals("PERSONAL"))) {
-            model.addAttribute("erro", "Preencha os dados corretamente.");
+        try {
+            service.cadastrar(nome, email, senha);
+            return "redirect:/login";
+
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("erro", e.getMessage());
             return "cadastro";
         }
-
-        if (repository.existsByEmail(email)) {
-            model.addAttribute("erro", "E-mail já cadastrado.");
-            return "cadastro";
-        }
-
-        Usuario usuario = new Usuario();
-        usuario.setNome(nome);
-        usuario.setEmail(email);
-        usuario.setSenha(new BCryptPasswordEncoder().encode(senha));
-        usuario.setTipoConta(tipoConta);
-
-        repository.save(usuario);
-
-        return "redirect:/login";
     }
 
     @PostMapping("/cadastrar-aluno")
@@ -64,34 +49,19 @@ public class CadastroController {
             return "redirect:/login";
         }
 
-        if (nome.isBlank() || email.isBlank() || senha.isBlank()) {
-            model.addAttribute("erro", "Preencha todos os campos.");
-            return "cadastrar-aluno";
-        }
-
-        if (repository.existsByEmail(email)) {
-            model.addAttribute("erro", "E-mail já cadastrado.");
-            return "cadastrar-aluno";
-        }
-
         Long personalId = (Long) session.getAttribute("usuarioId");
-        Usuario personal = repository.findById(personalId).orElse(null);
 
-        if (personal == null || !"PERSONAL".equals(personal.getTipoConta())) {
+        try {
+            service.cadastrarAluno(nome, email, senha, personalId);
+            model.addAttribute("sucesso", "Aluno cadastrado com sucesso!");
+
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("erro", e.getMessage());
+
+        } catch (SecurityException e) {
             return "redirect:/login";
         }
 
-        Usuario aluno = new Usuario();
-        aluno.setNome(nome);
-        aluno.setEmail(email);
-        aluno.setSenha(new BCryptPasswordEncoder().encode(senha));
-        aluno.setTipoConta("ALUNO");
-        aluno.setPersonal(personal);
-
-        repository.save(aluno);
-
-        model.addAttribute("sucesso", "Aluno cadastrado com sucesso!");
         return "cadastrar-aluno";
     }
-
 }

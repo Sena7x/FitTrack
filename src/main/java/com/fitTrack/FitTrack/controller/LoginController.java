@@ -2,26 +2,29 @@
 package com.fitTrack.FitTrack.controller;
 
 import com.fitTrack.FitTrack.model.Usuario;
-import com.fitTrack.FitTrack.repository.UsuarioRepository;
+import com.fitTrack.FitTrack.service.UsuarioService;
+import com.fitTrack.FitTrack.service.FichaService;
+
 import jakarta.servlet.http.HttpSession;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.GetMapping;
-import com.fitTrack.FitTrack.repository.FichaRepository;
 
 @Controller
 public class LoginController {
 
-    private final UsuarioRepository repository;
-    private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
-    private final FichaRepository fichaRepository;
+    private final UsuarioService service;
+    private final FichaService fichaService;
 
-    public LoginController(UsuarioRepository repository, FichaRepository fichaRepository) {
-        this.repository = repository;
-        this.fichaRepository = fichaRepository;
+    public LoginController(
+            UsuarioService service,
+            FichaService fichaService) {
+
+        this.service = service;
+        this.fichaService = fichaService;
     }
 
     @PostMapping("/login")
@@ -31,22 +34,18 @@ public class LoginController {
             HttpSession session,
             Model model) {
 
-        if (email.isBlank() || senha.isBlank()) {
-            model.addAttribute("erro", "Preencha todos os campos.");
+        try {
+            Usuario usuario = service.autenticar(email, senha);
+
+            session.setAttribute("usuarioId", usuario.getId());
+            session.setAttribute("tipoConta", usuario.getTipoConta());
+
+            return "redirect:/painel";
+
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("erro", e.getMessage());
             return "login";
         }
-
-        Usuario usuario = repository.findByEmail(email).orElse(null);
-
-        if (usuario == null || !encoder.matches(senha, usuario.getSenha())) {
-            model.addAttribute("erro", "E-mail ou senha incorretos.");
-            return "login";
-        }
-
-        session.setAttribute("usuarioId", usuario.getId());
-        session.setAttribute("tipoConta", usuario.getTipoConta());
-
-        return "redirect:/painel";
     }
 
     @GetMapping("/painel")
@@ -57,11 +56,15 @@ public class LoginController {
         }
 
         String tipoConta = (String) session.getAttribute("tipoConta");
+
         model.addAttribute("tipoConta", tipoConta);
 
         if ("ALUNO".equals(tipoConta)) {
+
             Long alunoId = (Long) session.getAttribute("usuarioId");
-            model.addAttribute("fichas", fichaRepository.findByAlunoId(alunoId));
+
+            model.addAttribute("fichas",
+                    fichaService.listarPorAluno(alunoId));
         }
 
         return "painel";
@@ -69,8 +72,9 @@ public class LoginController {
 
     @PostMapping("/sair")
     public String sair(HttpSession session) {
+
         session.invalidate();
+
         return "redirect:/login";
     }
-
 }

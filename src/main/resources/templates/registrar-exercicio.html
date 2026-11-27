@@ -1,51 +1,66 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Registrar Exercício - FitTrack</title>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
+
 <body>
 
-    <h1>FitTrack</h1>
-    <h2>Registrar Exercício</h2>
+    <header>
+        <h1>Fit<span>Track</span></h1>
+        <a class="botao-secundario" href="/painel">
+            Voltar ao painel
+        </a>
+    </header>
 
-    <p>Exercício: <span th:text="${exercicio.nome}"></span></p>
+    <main class="pagina-formulario">
 
-    <form action="/registrar-exercicio" method="post">
+        <div class="formulario">
 
-        <input type="hidden" name="treinoId"
-               th:value="${treino.id}">
+            <h2>Registrar Exercício</h2>
+            <p>Registre os dados do exercício realizado.</p>
 
-        <input type="hidden" name="exercicioId"
-               th:value="${exercicio.id}">
+            <p>
+                Exercício:
+                <span th:text="${exercicio.nome}"></span>
+            </p>
 
-        <label>Séries:</label>
-        <input type="number" name="series" min="1" required>
+            <form action="/registrar-exercicio" method="post">
 
-        <br><br>
+                <input type="hidden" name="treinoId" th:value="${treino.id}">
 
-        <label>Repetições:</label>
-        <input type="number" name="repeticoes" min="1" required>
+                <input type="hidden" name="exercicioId" th:value="${exercicio.id}">
 
-        <br><br>
+                <label for="series">Séries</label>
+                <input type="number" id="series" name="series" placeholder="Ex: 3" min="1" required>
 
-        <label>Carga (kg):</label>
-        <input type="number" name="carga" min="0" step="0.5" required>
+                <label for="repeticoes">Repetições</label>
+                <input type="number" id="repeticoes" name="repeticoes" placeholder="Ex: 12" min="1" required>
 
-        <br><br>
+                <label for="carga">Carga (kg)</label>
+                <input type="number" id="carga" name="carga" placeholder="Ex: 20" min="0" step="0.5" required>
 
-        <label>Observação:</label>
-        <input type="text" name="observacao">
+                <label for="observacao">Observação (opcional)</label>
+                <input type="text" id="observacao" name="observacao" placeholder="Observações sobre o exercício">
 
-        <br><br>
+                <button class="botao" type="submit">
+                    Salvar Registro
+                </button>
 
-        <button type="submit">Salvar Registro</button>
+            </form>
 
-    </form>
+        </div>
 
-    <br>
-    <a href="/painel">Voltar ao painel</a>
+    </main>
+
+    <footer>
+        <p>© 2026 FitTrack</p>
+    </footer>
 
 </body>
+
 </html>

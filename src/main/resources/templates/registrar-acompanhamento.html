@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar Acompanhamento - FitTrack</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Fit<span>Track</span></h1>
+        <a class="botao-secundario" href="/painel">
+            Voltar ao painel
+        </a>
+    </header>
+
+    <main class="pagina-formulario">
+
+        <div class="formulario">
+
+            <h2>Registrar Acompanhamento</h2>
+            <p>Registre orientações para seu aluno.</p>
+
+            <form action="/registrar-acompanhamento" method="get">
+
+                <label for="alunoId">Aluno</label>
+
+                <select id="alunoId" name="alunoId" required>
+
+                    <option value="">Selecione um aluno</option>
+
+                    <option th:each="aluno : ${alunos}" th:value="${aluno.id}" th:text="${aluno.nome}"
+                        th:selected="${aluno.id == alunoId}">
+                    </option>
+
+                </select>
+
+                <button class="botao-secundario" type="submit">
+                    Selecionar
+                </button>
+
+            </form>
+
+            <form th:if="${alunoId != null}" action="/registrar-acompanhamento" method="post">
+
+                <input type="hidden" name="alunoId" th:value="${alunoId}">
+
+                <label for="treinoId">Treino</label>
+
+                <select id="treinoId" name="treinoId">
+
+                    <option value="">Acompanhamento geral</option>
+
+                    <option th:each="treino : ${treinos}" th:value="${treino.id}"
+                        th:text="${treino.ficha.nome + ' - ' + treino.data}">
+                    </option>
+
+                </select>
+
+                <label for="observacao">Observação</label>
+
+                <textarea id="observacao" name="observacao" rows="5" placeholder="Digite suas orientações para o aluno"
+                    required></textarea>
+
+                <button class="botao" type="submit">
+                    Registrar Acompanhamento
+                </button>
+
+            </form>
+
+            <p class="erro" th:if="${erro}" th:text="${erro}"></p>
+
+            <p class="sucesso" th:if="${sucesso}" th:text="${sucesso}"></p>
+
+        </div>
+
+    </main>
+
+    <footer>
+        <p>© 2026 FitTrack</p>
+    </footer>
+
+</body>
+
+</html>

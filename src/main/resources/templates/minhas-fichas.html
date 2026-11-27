@@ -3,44 +3,60 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Minhas Fichas - FitTrack</title>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 
 <body>
 
-    <h1>FitTrack</h1>
-    <h2>Minhas Fichas</h2>
+    <header>
+        <h1>Fit<span>Track</span></h1>
+        <a class="botao-secundario" href="/painel">Voltar ao painel</a>
+    </header>
 
-    <p th:if="${#lists.isEmpty(fichas)}">
-        Nenhuma ficha cadastrada.
-    </p>
+    <main class="painel">
 
-    <ul>
-        <li th:each="ficha : ${fichas}">
-            <strong th:text="${ficha.nome}"></strong>
-            -
-            <span th:text="${ficha.descricao}"></span>
-            
-            <p th:if="${ficha.aluno != null}">
-                Aluno: <span th:text="${ficha.aluno.nome}"></span>
-            </p>
+        <div class="titulo-painel">
+            <p class="destaque">GERENCIAMENTO DE TREINOS</p>
+            <h2>Minhas Fichas</h2>
+            <p>Visualize e organize as fichas dos seus alunos.</p>
+        </div>
 
-            <br>
-            <a th:href="@{/adicionar-exercicio/{id}(id=${ficha.id})}">
-                Adicionar Exercício
-            </a>
+        <p class="mensagem-vazia" th:if="${#lists.isEmpty(fichas)}">
+            Nenhuma ficha cadastrada.
+        </p>
 
-            <p>Exercícios da ficha:</p>
+        <div class="lista-fichas">
 
-            <ul>
-                <li th:each="exercicio : ${ficha.exercicios}" th:text="${exercicio.nome}">
-                </li>
-            </ul>
+            <div class="ficha-card" th:each="ficha : ${fichas}">
 
-        </li>
-    </ul>
+                <h3 th:text="${ficha.nome}"></h3>
 
-    <a href="/painel">Voltar ao painel</a>
+                <p th:if="${ficha.aluno != null}">
+                    Aluno: <span th:text="${ficha.aluno.nome}"></span>
+                </p>
+
+                <p>Exercícios da ficha:</p>
+
+                <ul>
+                    <li th:each="exercicio : ${ficha.exercicios}" th:text="${exercicio.nome}">
+                    </li>
+                </ul>
+
+                <a class="botao" th:href="@{/adicionar-exercicio/{id}(id=${ficha.id})}">
+                    Adicionar Exercício
+                </a>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <footer>
+        <p>© 2026 FitTrack</p>
+    </footer>
 
 </body>
 
